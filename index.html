@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Padam ERP</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="scene.js"></script>
+<script defer src="app.js"></script>
+<body>
+<template id="logo"><div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path fill="#5746de" d="M3 11Q3 3 11 3H24A13 13 0 0 1 24 29H18L23 20H24A4 4 0 0 0 24 12H12V32L3 38Z"/><path fill="#9186ff" d="M15 15H24Q26 15 25 17L15 35Z"/></svg>Padam <span>ERP</span></div></template>
+<main id="auth">
+<section class="panel">
+<header></header>
+<div class="box">
+<h1>Welcome back</h1>
+<p id="subtitle">Sign in to your Padam ERP workspace.</p>
+<form>
+<label id="fullName" hidden>Full name<input name="name" autocomplete="name" maxlength="60" placeholder="Enter your full name"></label>
+<label>Email address<span class="field"><i data-icon="mail"></i><input name="email" type="email" autocomplete="username" placeholder="Enter your email" maxlength="254" required></span></label>
+<label>Password<span class="field"><i data-icon="lock"></i><input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required maxlength="256"><button type="button" id="eye" aria-label="Show password"><i data-icon="eye"></i></button></span></label>
+<div class="line"><label class="check"><input name="remember" type="checkbox">Remember me</label><button type="button" id="help">Forgot password?</button></div>
+<div role="alert" id="error"></div>
+<button class="primary" id="submit">Sign in</button>
+</form>
+<div class="divider">or</div>
+<button id="demo" class="outline"><i data-icon="grid"></i>Explore demo</button>
+<p class="setup"><span>First time here?</span> <button id="toggle">Create admin account</button></p>
+</div>
+<footer>© 2026 Padam ERP</footer>
+</section>
+<div class="art"><canvas></canvas></div>
+</main>
+<main id="home" hidden>
+<nav><header></header><div class="line"><span id="role"></span><button id="logout" class="outline"><i data-icon="logout"></i>Sign out</button></div></nav>
+<section class="dashboard">
+<article><canvas></canvas><div><time></time><h1 id="greeting"></h1><p id="caption"></p></div></article>
+<h2>Business overview</h2><div id="metrics"></div>
+<h2>Recent activity</h2><div id="activity"></div>
+</section>
+</main>
+<dialog><h2>Sign-in help</h2><p></p><button class="primary">Close</button></dialog>
+</body></html>
