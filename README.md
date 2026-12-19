@@ -8,6 +8,14 @@ Sign in as the administrator and open **Admin panel** on the home page. Select *
 
 Use **Edit** for names and login emails, **Reset password** to replace a password, and **Deactivate** to block ERP access. The dashboard rechecks access every minute. A deactivated employee stays in the directory and can be reactivated. The panel excludes administrators and displays up to 1,000 employees. No automated invitations are sent.
 
+## Roles and module access
+
+Open **Admin panel → Roles & permissions** to create or edit a role. Sales team, Warehouse, Accounts and Operations manager are starting templates. Editing a shared role affects everyone assigned to it. Reassign employees before deleting a role.
+
+Open **Employees → Access** to assign one role per person. Each module can inherit the role, be allowed explicitly or be blocked explicitly. Choose **No role** and inherit all four defaults to return someone to Home only. Inactive accounts cannot use their assignments. Administrator privileges are separate from module access.
+
+Sales, Orders, Inventory and Invoices have summary cards only. The database filters the summaries at query time. Open dashboards refresh within a minute and check again when a card is opened. Future transaction tables must also enforce the matching public.can_access_module permission in their row policies.
+
 ## Hosted employee access
 
 1. Use a dedicated Supabase project. Enable email and password sign-in, disable public signups, and set a minimum password length of 12. Keep the Data API enabled for the public schema.
@@ -15,6 +23,7 @@ Use **Edit** for names and login emails, **Reset password** to replace a passwor
 3. Set projectRef and publishableKey in employee-auth.js using the project reference and an sb_publishable_ key. Never commit a secret key, database password, employee roster or service role token. Publish the change on main.
 4. Apply [the admin migration](supabase/migrations/202612190002_admin.sql). Deploy [manage-employees](supabase/functions/manage-employees/index.ts) as a Supabase Edge Function. The function verifies the caller with Auth and checks their active administrator profile before making privileged requests. Use the matching site origin for CORS.
 5. Bootstrap the owner once in Supabase Authentication → Users. Match the owner's UUID in employees, set display_name, active and is_admin. Use the ERP admin panel for subsequent employee management.
+6. Apply [the permissions migration](supabase/migrations/202612190003_permissions.sql) before publishing the roles interface.
 
 The access token stays in memory until logout, page reload or expiry. Staff must sign in again after refreshing. Password resets are handled by the administrator. Future business tables need their own row-level policies for active employees. The current dashboard contains no company transaction data.
 

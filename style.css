@@ -96,6 +96,37 @@ button:disabled{opacity:.6;cursor:wait}
 #staff h1{font-size:24px}
 #staff .primary{font-size:14px;padding:0 10px}
 }
+.staffTabs{display:flex;gap:24px;margin:6px 0 24px;border-bottom:1px solid var(--border)}
+.staffTabs button{padding:12px 0;border-bottom:3px solid transparent;color:#676d82}
+.staffTabs button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.employee small{display:block;color:var(--accent);margin-top:6px}
+.staffActions{flex-wrap:wrap}
+#rolesPage>p{margin:10px 0}
+#roleCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,315px),1fr));gap:16px;margin:22px 0}
+#roleCards section,.moduleCard{padding:22px;background:white;border:1px solid #e2e4ed;border-radius:15px;text-align:left}
+#roleCards h2{margin:0 0 4px;overflow-wrap:anywhere}
+#roleCards p,#permissions p{font-size:14px;overflow-wrap:anywhere}
+#roleCards button:last-child{color:#a13650}
+#roleCards button:disabled{cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:6px;min-height:64px;align-content:start;margin:18px 0}
+.chips span{font-size:13px;background:#f0eeff;color:#503dc0;padding:5px 10px;border-radius:8px}
+#permissions{width:min(460px,94vw);max-width:94vw}
+#permissions input:not([type=checkbox]),#permissions select{display:block;margin-top:6px;width:100%;height:42px;border-radius:8px;padding:0 10px;border:1px solid var(--border);background:white;color:inherit;font:inherit;font-weight:400}
+#permissions form{margin-top:18px}
+#permissions .moduleChoice{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #ebecf1;padding:9px 0;margin:0;cursor:pointer}
+#permissions .moduleChoice select{width:auto;margin:0;height:36px;font-size:13px}
+#permissions input[type=checkbox]{height:18px;width:18px}
+#permissions .primary{width:auto;height:44px;padding:0 20px;margin:0}
+#permSummary:not(:empty){padding:12px;background:#f3f2ff;color:#42359e;border-radius:9px}
+#permissions .line{margin-top:20px}
+#permError{color:#a13650}
+.moduleCard:hover{border-color:var(--accent)}
+.moduleCard small{font-size:14px;font-weight:400;color:#676d82}
+.moduleCard strong{margin-bottom:6px}
+@media(max-width:900px){
+.employee{flex-wrap:wrap}
+.staffActions{flex-basis:100%;gap:12px}
+}
 @media(min-width:681px) and (max-height:780px){
 .panel{padding-block:24px 18px}
 .box{padding-block:20px}

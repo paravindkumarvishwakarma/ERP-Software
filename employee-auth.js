@@ -6,8 +6,9 @@ function employeeClient(ref, key, send = fetch) {
   if (!/^[a-z0-9]{20}$/.test(ref) || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) return null
   const base = 'https://' + ref + '.supabase.co'
   let token = null
-  async function call(path, method, data, bearer) {
+  async function call(path, method, data, bearer, prefer) {
     const headers = { apikey: key }
+    if (prefer) headers.Prefer=prefer
     if (bearer) headers.Authorization = 'Bearer ' + bearer
     if (data) headers['Content-Type'] = 'application/json'
     try {
@@ -61,7 +62,18 @@ function employeeClient(ref, key, send = fetch) {
     if(!response.ok) throw Error(result.error||'Could not complete the request. Please sign in again.')
     return result
   }
-  return {login, logout, profile, changePassword, manage}
+  async function access(path,method='GET',data,prefer='return=representation'){
+    if(!token)throw Error('Please sign in again.')
+    const response=await call('/rest/v1/erp_'+path,method,data,token,method==='GET'?undefined:prefer)
+    if(!response.ok){
+      if(response.status===409)throw Error(method==='DELETE'?'Reassign employees before deleting this role.':'That role name is already in use.')
+      throw Error('Could not '+(method==='GET'?'read':'save')+' permissions. Check your access and try again.')
+    }
+    const rows=await response.json()
+    if(method!=='GET'&&rows.length!==1)throw Error('No change saved. Refresh and try again.')
+    return rows
+  }
+  return {login, logout, profile, changePassword, manage, access}
 }
 
 const employees = location.protocol === 'https:' ? employeeClient(projectRef,publishableKey) : null

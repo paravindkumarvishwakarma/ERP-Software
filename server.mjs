@@ -18,6 +18,7 @@ const sessions = new Map()
 let attempts = []
 const files = {'/':'index.html','/app.js':'app.js','/style.css':'style.css','/scene.js':'scene.js','/employee-auth.js':'employee-auth.js'}
 files['/admin.js']='admin.js'
+files['/permissions.js']='permissions.js'
 const types = {html:'text/html',css:'text/css',js:'text/javascript'}
 
 http.createServer(async (req,res)=>{

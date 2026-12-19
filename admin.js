@@ -2,6 +2,7 @@ const panel=$('#staff'), modal=$('#staffDialog'), staffForm=$('#staffDialog form
 const fields=staffForm.elements, saveStaff=$('#staffSave'), notice=$('#staffNotice')
 let directory=[], revision=0, pending=null
 function resetStaff(){
+  clearPermissions()
   revision++
   directory=[]
   pending=null
@@ -25,14 +26,22 @@ async function loadStaff(message=''){
   const request=++revision
   notice.textContent='Loading employees…'
   try{
-    const {rows}=await cloud.manage({action:'list'})
+    const [{rows},roles,assignments]=await Promise.all([cloud.manage({action:'list'}),cloud.access('roles?select=*&order=name'),cloud.access('assignments?select=*')])
     if(request!==revision)return
     directory=rows
+    accessRoles=roles
+    grants=assignments
+    renderRoles()
+    $('#roleNotice').textContent=message
     notice.textContent=message
     renderStaff()
   }catch(err){
     if(request!==revision)return
     directory=[]
+    grants=[]
+    accessRoles=[]
+    $('#roleCards').replaceChildren()
+    $('#roleNotice').textContent=err.message
     $('#staffRows').replaceChildren()
     $('#totals').textContent=''
     notice.textContent=err.message
@@ -56,8 +65,14 @@ function renderStaff(){
     if(!(row.display_name+' '+row.email).toLowerCase().includes(query))continue
     const item=node('section',null,'employee'), identity=node('div')
     identity.append(node('b',row.display_name||'Unnamed account'),node('p',row.email))
+    const grant=grants.find(g=>g.user_id===row.user_id)
+    const title=accessRoles.find(r=>r.id===grant?.role_id)?.name||'No role'
+    identity.append(node('small',title+' · '+permitted(grant).length+' modules'+(grant?.allowed.length||grant?.blocked.length?' · Custom':'')))
     const badge=node('span',row.active?'Active':'Inactive',row.active?'enabled':'disabled')
     const actions=node('div',null,'staffActions')
+    const accessButton=node('button','Access')
+    accessButton.onclick=()=>permissionsDialog('employee',row)
+    actions.append(accessButton)
     for(const [action,label] of [['edit','Edit'],['password','Reset password'],['status',row.active?'Deactivate':'Activate']]){
       const button=node('button',label)
       button.onclick=()=>editStaff(action,row)
@@ -123,7 +138,7 @@ staffForm.onsubmit=async e=>{
     await cloud.manage(data)
     if(generation!==current)return
     modal.close()
-    loadStaff({create:'Employee added.',edit:'Employee updated.',password:'Password reset.',status:data.active?'Account activated.':'Account deactivated.'}[data.action])
+    loadStaff({create:'Employee added. Select Access to assign a role or allow modules.',edit:'Employee updated.',password:'Password reset.',status:data.active?'Account activated.':'Account deactivated.'}[data.action])
   }catch(err){
     if(generation===current)$('#staffError').textContent=err.message
   }finally{

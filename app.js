@@ -60,7 +60,7 @@ function home(name,preview=false){
   $('#greeting').textContent='Welcome, '+name
   $('#caption').textContent=demo?'Here’s how your business overview could look with sample data.':'Your Padam ERP workspace is ready.'
   $('#metrics').replaceChildren()
-  ;['Sales this month','Open orders','Inventory items','Pending invoices'].forEach((label,i)=>{
+  if(!cloud) ['Sales this month','Open orders','Inventory items','Pending invoices'].forEach((label,i)=>{
     const card=document.createElement('section')
     card.innerHTML=label+'<strong>'+(demo?['₹8,45,000','24','1,284','12'][i]:i?'0':'₹0')+'</strong>'
     $('#metrics').append(card)
@@ -87,11 +87,13 @@ form.onsubmit=async e=>{
         $('#manage').hidden=false
       }
       const current=++generation
+      loadModules(current)
       expiry=setTimeout(()=>endSession('Session expired. Please sign in again.'),user.expires*1000)
       refresh=setInterval(async()=>{
         try{
           const fresh=await cloud.profile()
           if(current===generation&&fresh.admin!==user.admin) endSession('Access changed. Please sign in again.')
+          else if(current===generation)loadModules(current)
         }
         catch(err){if(current===generation) endSession(err.message)}
       },60000)

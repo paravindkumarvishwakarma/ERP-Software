@@ -8,6 +8,7 @@
 <script defer src="employee-auth.js"></script>
 <script defer src="app.js"></script>
 <script defer src="admin.js"></script>
+<script defer src="permissions.js"></script>
 <body>
 <template id="logo"><div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path fill="#5746de" d="M3 11Q3 3 11 3H24A13 13 0 0 1 24 29H18L23 20H24A4 4 0 0 0 24 12H12V32L3 38Z"/><path fill="#9186ff" d="M15 15H24Q26 15 25 17L15 35Z"/></svg>Padam <span>ERP</span></div></template>
 <main id="auth">
@@ -40,10 +41,13 @@
 <div class="line"><button id="manage" hidden>Admin panel</button><button id="change" hidden>Change password</button></div>
 <div id="overview">
 <article><canvas></canvas><div><time></time><h1 id="greeting"></h1><p id="caption"></p></div></article>
-<h2>Business overview</h2><div id="metrics"></div>
+<h2 id="overviewTitle">Business overview</h2><div id="metrics"></div>
+<p id="moduleNotice" role="status"></p>
 <h2>Recent activity</h2><div id="activity"></div>
 </div>
 <section id="staff" hidden>
+  <div class="staffTabs"><button id="peopleTab" aria-pressed="true">Employees</button><button id="rolesTab" aria-pressed="false">Roles &amp; permissions</button></div>
+  <div id="peoplePage">
   <div class="line"><div><h1>Employees</h1><p id="totals"></p></div>
     <button id="addStaff" class="primary">+ Add employee</button></div>
   <div class="directory">
@@ -54,6 +58,13 @@
     </div>
     <p id="staffNotice" role="status"></p>
     <div id="staffRows"></div>
+  </div>
+  </div>
+  <div id="rolesPage" hidden>
+    <div class="line"><h1>Roles &amp; permissions</h1><button class="primary" id="newRole">+ New role</button></div>
+    <p>Give a team shared access, then use Access on an employee’s row to make exceptions.</p>
+    <p role="status" id="roleNotice"></p>
+    <div id="roleCards"></div>
   </div>
 </section>
 </section>
@@ -81,4 +92,16 @@
     <div class="line"><button type="button" id="staffCancel">Cancel</button><button class="primary" id="staffSave">Save</button></div>
   </form>
 </dialog>
+<dialog id="permissions" aria-labelledby="permTitle">
+  <h2 id="permTitle"></h2><p id="permHint"></p>
+  <form method="dialog">
+    <label id="roleNameLabel">Role name<input id="roleName" maxlength="48" placeholder="e.g. Sales coordinator" required></label>
+    <label id="roleChoiceLabel">Assigned role<select id="roleChoice"></select></label>
+    <div id="moduleChoices"></div>
+    <p id="permSummary"></p>
+    <p role="alert" id="permError"></p>
+    <div class="line"><button type="button" id="permCancel">Cancel</button><button class="primary" id="permSave">Save</button></div>
+  </form>
+</dialog>
+<dialog id="moduleView"><h2></h2><p></p><button class="primary">Back to home</button></dialog>
 </body></html>
