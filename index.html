@@ -3,12 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Padam ERP</title>
-<link rel="stylesheet" href="style.css?v=roles1">
+<link rel="stylesheet" href="style.css?v=actions1">
 <script defer src="scene.js"></script>
-<script defer src="employee-auth.js?v=roles1"></script>
+<script defer src="employee-auth.js?v=actions1"></script>
 <script defer src="app.js?v=roles1"></script>
-<script defer src="admin.js?v=roles1"></script>
-<script defer src="permissions.js?v=roles1"></script>
+<script defer src="admin.js?v=actions1"></script>
+<script defer src="permissions.js?v=actions1"></script>
+<script defer src="records.js?v=actions1"></script>
 <body>
 <template id="logo"><div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path fill="#5746de" d="M3 11Q3 3 11 3H24A13 13 0 0 1 24 29H18L23 20H24A4 4 0 0 0 24 12H12V32L3 38Z"/><path fill="#9186ff" d="M15 15H24Q26 15 25 17L15 35Z"/></svg>Padam <span>ERP</span></div></template>
 <main id="auth">
@@ -62,7 +63,7 @@
   </div>
   <div id="rolesPage" hidden>
     <div class="line"><h1>Roles &amp; permissions</h1><button class="primary" id="newRole">+ New role</button></div>
-    <p>Give a team shared access, then use Access on an employee’s row to make exceptions.</p>
+    <p>Set View, Add, Edit and Delete for each module. Use Access on an employee’s row to make exceptions.</p>
     <p role="status" id="roleNotice"></p>
     <div id="roleCards"></div>
   </div>
@@ -103,5 +104,25 @@
     <div class="line"><button type="button" id="permCancel">Cancel</button><button class="primary" id="permSave">Save</button></div>
   </form>
 </dialog>
-<dialog id="moduleView"><h2></h2><p></p><button class="primary">Back to home</button></dialog>
+<dialog id="moduleView" aria-labelledby="moduleTitle">
+  <div class="line"><div><h2 id="moduleTitle"></h2><p></p></div><button id="addRecord" class="primary" hidden>+ Add</button></div>
+  <p id="recordNotice" role="status"></p>
+  <div id="recordList"></div>
+  <div class="line"><button id="backHome">Back to home</button>
+    <div class="line"><button id="previousPage">Previous</button><button id="nextPage">Next</button></div>
+  </div>
+</dialog>
+<dialog id="recordEditor" aria-labelledby="recordTitle">
+  <h2 id="recordTitle"></h2><p id="recordPrompt"></p>
+  <form method="dialog">
+    <fieldset>
+      <label><span id="descriptionTitle"></span><input name="description" required maxlength="160"></label>
+      <label>Date<input name="entry_date" type="date" required></label>
+      <label><span id="valueTitle"></span><input name="value" type="number" min="0" step="0.01" max="999999999999.99" required></label>
+      <label class="check"><input name="closed" type="checkbox"><span id="closedTitle"></span></label>
+    </fieldset>
+    <p id="recordError" role="alert"></p>
+    <div class="line"><button type="button" id="recordCancel">Cancel</button><button class="primary" id="recordSave">Save</button></div>
+  </form>
+</dialog>
 </body></html>

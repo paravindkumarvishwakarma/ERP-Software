@@ -66,11 +66,12 @@ function employeeClient(ref, key, send = fetch) {
     if(!token)throw Error('Please sign in again.')
     const response=await call('/rest/v1/erp_'+path,method,data,token,method==='GET'?undefined:prefer)
     if(!response.ok){
+      if(path.startsWith('records'))throw Error('Unable to save the record. Check the values and your current permissions.')
       if(response.status===409)throw Error(method==='DELETE'?'Reassign employees before deleting this role.':'That role name is already in use.')
       throw Error('Could not '+(method==='GET'?'read':'save')+' permissions. Check your access and try again.')
     }
     const rows=await response.json()
-    if(method!=='GET'&&rows.length!==1)throw Error('No change saved. Refresh and try again.')
+    if(method!=='GET'&&rows.length!==1)throw Error('Nothing changed. Check your access and refresh the list.')
     return rows
   }
   return {login, logout, profile, changePassword, manage, access}

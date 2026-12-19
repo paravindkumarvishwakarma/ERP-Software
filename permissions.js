@@ -1,10 +1,19 @@
 const catalog={sales:'Sales',orders:'Orders',inventory:'Inventory',invoices:'Invoices'}
 const keys=Object.keys(catalog), perm=$('#permissions'), picker=$('#roleChoice')
 let accessRoles=[], grants=[], editing=null, moduleVersion=0, openModule=null
+const ops=['view','add','edit','delete']
+const opTitle=op=>op[0].toUpperCase()+op.slice(1)
+const mutations=keys.flatMap(key=>ops.slice(1).map(op=>key+'.'+op))
+function effective(role,grant,key,op){
+  const view=(grant?.allowed.includes(key)||role?.modules.includes(key))&&!grant?.blocked.includes(key)
+  if(!view||op==='view')return !!view
+  const code=key+'.'+op
+  return !!(grant?.allow_actions.includes(code)||role?.actions.includes(code))&&!grant?.block_actions.includes(code)
+}
 
 function permitted(grant){
   const role=accessRoles.find(r=>r.id===grant?.role_id)
-  return keys.filter(key=>!grant?.blocked.includes(key)&&(grant?.allowed.includes(key)||role?.modules.includes(key)))
+  return keys.filter(key=>effective(role,grant,key,'view'))
 }
 function showRoles(roles){
   $('#peoplePage').hidden=roles
@@ -23,6 +32,7 @@ function clearPermissions(){
   grants=[]
   editing=null
   perm.close()
+  closeRecordEditor()
   $('#moduleView').close()
   $('#metrics').replaceChildren()
   $('#roleCards').replaceChildren()
@@ -38,7 +48,10 @@ function renderRoles(){
     const card=node('section')
     const title=node('h2',role.name)
     const chips=node('div',null,'chips')
-    for(const key of role.modules)chips.append(node('span',catalog[key]))
+    for(const key of role.modules){
+      const rights=ops.filter(op=>effective(role,null,key,op)).map(opTitle)
+      chips.append(node('span',catalog[key]+' · '+rights.join(', ')))
+    }
     if(!role.modules.length)chips.append(node('small','Home only'))
     const tools=node('div',null,'line')
     const edit=node('button','Edit role'), remove=node('button','Delete')
@@ -69,22 +82,35 @@ function permissionsDialog(mode,row){
   picker.value=existing?.role_id||''
   const choices=$('#moduleChoices')
   choices.replaceChildren()
-  if(!deleting)for(const key of keys){
-    const label=node('label',null,'moduleChoice')
-    label.append(node('span',catalog[key]))
-    const input=node(personal?'select':'input')
-    input.name=key
-    if(personal){
-      input.add(new Option('Inherit','inherit'))
-      input.add(new Option('Allow','allow'))
-      input.add(new Option('Block','block'))
-      input.value=existing?.allowed.includes(key)?'allow':existing?.blocked.includes(key)?'block':'inherit'
-    }else{
-      input.type='checkbox'
-      input.checked=!!row.modules?.includes(key)
+  perm.classList.toggle('wide',!deleting)
+  if(!deleting){
+    choices.append(node('p',personal?'Role follows the assigned role. Allow and Block override it. View is required for all other actions.':'Select View to enable the other actions for a module.'))
+    const header=node('div',null,'rightsRow rightsHeader')
+    header.append(node('span','Module'),...ops.map(op=>node('span',opTitle(op))))
+    choices.append(header)
+    for(const key of keys){
+      const line=node('div',null,'rightsRow')
+      line.append(node('b',catalog[key]))
+      for(const op of ops){
+        const base=op==='view', code=base?key:key+'.'+op
+        const input=node(personal?'select':'input')
+        input.name=code
+        input.setAttribute('aria-label',catalog[key]+' '+opTitle(op))
+        if(personal){
+          input.add(new Option('Role','inherit'))
+          input.add(new Option('Allow','allow'))
+          input.add(new Option('Block','block'))
+          const yes=base?existing?.allowed:existing?.allow_actions
+          const no=base?existing?.blocked:existing?.block_actions
+          input.value=yes?.includes(code)?'allow':no?.includes(code)?'block':'inherit'
+        }else{
+          input.type='checkbox'
+          input.checked=!!(base?row.modules:row.actions)?.includes(code)
+        }
+        line.append(input)
+      }
+      choices.append(line)
     }
-    label.append(input)
-    choices.append(label)
   }
   $('#permSave').textContent=personal?'Save access':deleting?'Delete role':'Save role'
   $('#permError').textContent=''
@@ -93,18 +119,35 @@ function permissionsDialog(mode,row){
 }
 function selection(){
   const inputs=$('#permissions form').elements
-  const matching=value=>keys.filter(k=>inputs[k].value===value)
-  return {role_id:picker.value||null,allowed:matching('allow'),blocked:matching('block')}
+  const matching=(items,value)=>items.filter(k=>inputs[k].value===value)
+  return {role_id:picker.value||null,allowed:matching(keys,'allow'),blocked:matching(keys,'block'),
+    allow_actions:matching(mutations,'allow'),block_actions:matching(mutations,'block')}
 }
 function summarize(){
   const summary=$('#permSummary')
   if(editing.mode==='delete'){summary.textContent='';return}
   const inputs=$('#permissions form').elements
   const personal=editing.mode==='employee'
-  const inherited=accessRoles.find(r=>r.id===picker.value)?.modules||[]
-  if(personal)for(const key of keys)inputs[key].options[0].textContent='Inherit · '+(inherited.includes(key)?'Allowed':'Blocked')
-  const modules=personal?permitted(selection()):keys.filter(key=>inputs[key].checked)
-  summary.textContent='Access when active · '+['Home',...modules.map(key=>catalog[key])].join(', ')
+  const role=accessRoles.find(r=>r.id===picker.value)
+  const grant=personal?selection():null
+  const result=[]
+  for(const key of keys){
+    const visible=personal?effective(role,grant,key,'view'):inputs[key].checked
+    const rights=[]
+    for(const op of ops){
+      const code=op==='view'?key:key+'.'+op
+      const input=inputs[code]
+      input.disabled=op!=='view'&&!visible
+      if(personal){
+        const inherited=op==='view'?role?.modules.includes(key):role?.actions.includes(code)
+        input.options[0].textContent=inherited?'Role ✓':'Role –'
+        input.dataset.state=input.value
+      }else if(input.disabled)input.checked=false
+      if(personal?effective(role,grant,key,op):input.checked)rights.push(opTitle(op))
+    }
+    if(visible)result.push(catalog[key]+' · '+rights.join(', '))
+  }
+  summary.textContent=result.length?result.join('\n'):'Home only'
 }
 $('#permissions form').onchange=summarize
 $('#permissions form').onsubmit=async e=>{
@@ -124,7 +167,8 @@ $('#permissions form').onsubmit=async e=>{
       await cloud.access('roles?id=eq.'+row.id,'DELETE')
     }else{
       const modules=keys.filter(k=>e.target.elements[k].checked)
-      await cloud.access(row.id?'roles?id=eq.'+row.id:'roles',row.id?'PATCH':'POST',{name,modules})
+      const actions=mutations.filter(k=>e.target.elements[k].checked)
+      await cloud.access(row.id?'roles?id=eq.'+row.id:'roles',row.id?'PATCH':'POST',{name,modules,actions})
     }
     if(current!==generation)return
     perm.close()
@@ -135,13 +179,13 @@ $('#permissions form').onsubmit=async e=>{
 }
 
 const view=$('#moduleView')
-view.querySelector('button').onclick=()=>view.close()
-view.onclose=()=>{openModule=null}
+$('#backHome').onclick=()=>view.close()
+view.onclose=()=>{openModule=null;closeRecordEditor()}
 async function loadModules(current,requested=null){
   const version=++moduleVersion
   const list=$('#metrics'), message=$('#moduleNotice')
   try{
-    const rows=await cloud.access('modules?select=module_key,title,metric,amount')
+    const rows=await cloud.access('overview?select=*')
     if(current!==generation||version!==moduleVersion)return
     rows.sort((a,b)=>keys.indexOf(a.module_key)-keys.indexOf(b.module_key))
     message.textContent=rows.length?'':'No modules assigned. Contact your administrator for access.'
@@ -160,7 +204,8 @@ async function loadModules(current,requested=null){
       if(row.module_key===target){
         openModule=target
         view.querySelector('h2').textContent=row.title
-        view.querySelector('p').textContent=row.metric+' · '+amount+'. Transaction entry is not available yet.'
+        view.querySelector('p').textContent=row.metric+' · '+amount
+        showRecords(row,!!requested)
         if(!view.open)view.showModal()
       }
     }

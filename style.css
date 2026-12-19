@@ -127,6 +127,41 @@ button:disabled{opacity:.6;cursor:wait}
 .employee{flex-wrap:wrap}
 .staffActions{flex-basis:100%;gap:12px}
 }
+#permissions.wide,#moduleView{width:min(710px,95vw);max-width:95vw}
+#moduleChoices>p{margin:0 0 14px}
+.rightsRow{display:grid;grid-template-columns:1.15fr repeat(4,1fr);gap:8px;align-items:center;text-align:center;border-top:1px solid #e5e7f0;padding:10px 0;font-size:14px}
+.rightsRow>:first-child{text-align:left}
+.rightsHeader{font-size:13px;font-weight:600;color:#656c84;border:none}
+#permissions .rightsRow select{height:36px;margin:0;min-width:0;padding:0 6px;font-size:13px}
+#permissions .rightsRow input{justify-self:center;cursor:pointer}
+#permissions .rightsRow select[data-state=allow]{background:#ebfaf2;color:#166741}
+#permissions .rightsRow select[data-state=block]{background:#fff0f3;color:#942746}
+.rightsRow :disabled{opacity:.46;cursor:default}
+#permSummary{white-space:pre-line}
+#moduleView .primary,#recordEditor .primary{margin:0;width:auto;padding:0 20px;height:42px}
+#recordEditor{width:min(420px,94vw)}
+#recordEditor input:not([type=checkbox]){padding:0 12px;height:42px;margin-top:5px}
+#recordEditor .line{margin-top:22px}
+#recordEditor form{margin-top:20px}
+#recordPrompt,.recordRow b{overflow-wrap:anywhere}
+#recordError,.recordRow .delete{color:#a13650}
+#recordSave.danger{background:#a13650}
+#recordList{margin:20px 0;border-bottom:1px solid #e5e7f0;padding-bottom:16px}
+.recordRow{display:flex;align-items:center;gap:16px;padding:14px 0;border-top:1px solid #e5e7f0;font-size:14px}
+.recordRow>div{flex:1}
+.recordRow small{display:block;color:#676d82;margin-top:5px}
+.recordRow span{font-weight:600}
+#recordNotice,#recordError,#moduleView p{font-size:14px}
+@media(max-width:600px){
+#permissions.wide,#moduleView{padding:18px}
+.rightsRow{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 2px}
+.rightsRow>b{grid-column:1/-1;margin-bottom:6px}
+.rightsHeader>:first-child{display:none}
+#permissions .rightsRow select{font-size:12px;padding:0 1px}
+.recordRow{flex-wrap:wrap;gap:10px}
+.recordRow>div{flex-basis:100%}
+.recordRow span{margin-right:auto}
+}
 @media(min-width:681px) and (max-height:780px){
 .panel{padding-block:24px 18px}
 .box{padding-block:20px}

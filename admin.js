@@ -67,7 +67,8 @@ function renderStaff(){
     identity.append(node('b',row.display_name||'Unnamed account'),node('p',row.email))
     const grant=grants.find(g=>g.user_id===row.user_id)
     const title=accessRoles.find(r=>r.id===grant?.role_id)?.name||'No role'
-    identity.append(node('small',title+' · '+permitted(grant).length+' modules'+(grant?.allowed.length||grant?.blocked.length?' · Custom':'')))
+    const custom=grant&&[grant.allowed,grant.blocked,grant.allow_actions,grant.block_actions].some(items=>items?.length)
+    identity.append(node('small',title+' · '+permitted(grant).length+' modules'+(custom?' · Custom':'')))
     const badge=node('span',row.active?'Active':'Inactive',row.active?'enabled':'disabled')
     const actions=node('div',null,'staffActions')
     const accessButton=node('button','Access')

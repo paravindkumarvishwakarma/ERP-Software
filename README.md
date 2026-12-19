@@ -14,7 +14,9 @@ Open **Admin panel → Roles & permissions** to create or edit a role. Sales tea
 
 Open **Employees → Access** to assign one role per person. Each module can inherit the role, be allowed explicitly or be blocked explicitly. Choose **No role** and inherit all four defaults to return someone to Home only. Inactive accounts cannot use their assignments. Administrator privileges are separate from module access.
 
-Sales, Orders, Inventory and Invoices have summary cards only. The database filters the summaries at query time. Open dashboards refresh within a minute and check again when a card is opened. Future transaction tables must also enforce the matching public.can_access_module permission in their row policies.
+Each module has View, Add, Edit and Delete. Existing module permissions give View only. A role uses checkboxes. Employee overrides use Role ✓ (inherited allow), Role – (inherited deny), Allow or Block. View is required for the other three actions. Individual exceptions stay saved when a role changes, even while View is blocked. Administrators have full access. Permissions apply to all records of the selected module.
+
+The four modules support basic dated entries with a description and an amount in rupees or stock quantity. Dashboard cards show this month's sales in India time, open orders, inventory item count and pending invoices. These are independent lists, without accounting postings, stock movements or tax calculations. Deletion requires confirmation and is permanent. The database checks each operation. The interface refreshes within one minute or when a module opens.
 
 ## Hosted employee access
 
@@ -24,8 +26,9 @@ Sales, Orders, Inventory and Invoices have summary cards only. The database filt
 4. Apply [the admin migration](supabase/migrations/202612190002_admin.sql). Deploy [manage-employees](supabase/functions/manage-employees/index.ts) as a Supabase Edge Function. The function verifies the caller with Auth and checks their active administrator profile before making privileged requests. Use the matching site origin for CORS.
 5. Bootstrap the owner once in Supabase Authentication → Users. Match the owner's UUID in employees, set display_name, active and is_admin. Use the ERP admin panel for subsequent employee management.
 6. Apply [the permissions migration](supabase/migrations/202612190003_permissions.sql) before publishing the roles interface.
+7. Apply [the action policies and records migration](supabase/migrations/202612190004_actions.sql).
 
-The access token stays in memory until logout, page reload or expiry. Staff must sign in again after refreshing. Password resets are handled by the administrator. Future business tables need their own row-level policies for active employees. The current dashboard contains no company transaction data.
+The access token stays in memory until logout, page reload or expiry. Staff must sign in again after refreshing. Password resets are handled by the administrator. Future business tables must enforce the corresponding public.erp_can permissions.
 
 ## Run locally
 
@@ -35,7 +38,7 @@ Select **Create admin account** on first use. Choose a password of at least 12 c
 
 The SQLite account file lives under `%LOCALAPPDATA%\PadamERP` on Windows. Restarting the server ends all sessions. Remember me extends a session to up to seven days while the server is running.
 
-This version runs on one PC. Do not expose it to the network. The overview is a starting layout. Sales, orders, inventory and invoices do not yet have transaction modules.
+The local version runs on one PC. Do not expose it to the network. Employee administration, roles and records are available on the hosted website only.
 
 ## Test
 
