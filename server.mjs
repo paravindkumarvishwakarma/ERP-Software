@@ -30,7 +30,8 @@ http.createServer(async (req,res)=>{
   }
   try {
     if (req.headers.host !== '127.0.0.1:'+port) return send({},403)
-    const file = Object.hasOwn(files,req.url) && files[req.url]
+    const path = req.url.split('?')[0]
+    const file = Object.hasOwn(files,path) && files[path]
     if (file && req.method==='GET'){
       res.setHeader('Content-Type', types[file.split('.').pop()]+'; charset=utf-8')
       return res.end(await readFile(new URL(file,import.meta.url)))
