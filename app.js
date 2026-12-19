@@ -9,6 +9,7 @@ const icons={
 for(const header of document.querySelectorAll('header')) header.append($('#logo').content.cloneNode(true))
 for(const i of document.querySelectorAll('i')) i.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[i.dataset.icon]+'"/></svg>'
 const form=$('form'), password=form.elements.password
+const previewOnly=location.hostname!=='127.0.0.1'
 let setup=false, available=false, demo=false
 function togglePassword(show){
   password.type=show?'text':'password'
@@ -72,6 +73,7 @@ function home(name,preview=false){
 $('#demo').onclick=()=>home('Guest',true)
 form.onsubmit=async e=>{
   e.preventDefault()
+  if(previewOnly) return home('Guest',true)
   $('#submit').disabled=true
   try{
     const result=await request(setup?'/setup':'/login',Object.fromEntries(new FormData(form)))
@@ -86,11 +88,23 @@ $('#logout').onclick=async()=>{
     try{await request('/logout',{})}
     catch{alert('Sign out failed. Check the local server and try again.');return}
   }
-  mode(false)
+  if(!previewOnly) mode(false)
   $('#home').hidden=true
   $('#auth').hidden=false
 }
 async function init(){
+  if(previewOnly){
+    $('#subtitle').textContent='Public demo with sample data. Administrator sign-in is available only in the local app.'
+    form.elements.email.placeholder='guest@example.com'
+    password.placeholder='••••••••••••'
+    $('#eye').hidden=true
+    $('.check').parentElement.hidden=true
+    $('#submit').textContent='Sign in as guest'
+    $('.divider').hidden=true
+    $('#demo').hidden=true
+    return
+  }
+  $('fieldset').disabled=false
   try{
     const state=await request('/session')
     available=state.setup

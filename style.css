@@ -13,6 +13,8 @@ h1{font-size:clamp(34px,3vw,44px);line-height:1.16;letter-spacing:-1.6px;font-we
 p,footer,time{color:#676d82;line-height:1.55}
 #subtitle,article p{margin-top:9px}
 form{margin-top:32px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+fieldset:disabled input{background:#f7f8fc;opacity:1}
 label,button,input{font:inherit;font-size:14px}
 label{display:block;font-weight:600;margin-bottom:20px}
 .field{display:block;position:relative;margin-top:8px}

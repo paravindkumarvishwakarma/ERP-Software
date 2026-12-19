@@ -14,17 +14,19 @@
 <div class="box">
 <h1>Welcome back</h1>
 <p id="subtitle">Sign in to your Padam ERP workspace.</p>
-<form>
+<form method="post">
+<fieldset disabled>
 <label id="fullName" hidden>Full name<input name="name" autocomplete="name" maxlength="60" placeholder="Enter your full name"></label>
 <label>Email address<span class="field"><i data-icon="mail"></i><input name="email" type="email" autocomplete="username" placeholder="Enter your email" maxlength="254" required></span></label>
 <label>Password<span class="field"><i data-icon="lock"></i><input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required maxlength="256"><button type="button" id="eye" aria-label="Show password"><i data-icon="eye"></i></button></span></label>
 <div class="line"><label class="check"><input name="remember" type="checkbox">Remember me</label><button type="button" id="help">Forgot password?</button></div>
+</fieldset>
 <div role="alert" id="error"></div>
 <button class="primary" id="submit">Sign in</button>
 </form>
 <div class="divider">or</div>
 <button id="demo" class="outline"><i data-icon="grid"></i>Explore demo</button>
-<p class="setup"><span>First time here?</span> <button id="toggle">Create admin account</button></p>
+<p class="setup" hidden><span>First time here?</span> <button id="toggle">Create admin account</button></p>
 </div>
 <footer>© 2026 Padam ERP</footer>
 </section>

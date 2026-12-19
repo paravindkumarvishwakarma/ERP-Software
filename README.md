@@ -2,6 +2,8 @@
 
 First release with a single local administrator, login, a home dashboard and a separate demo with sample data.
 
+[Open the public demo](https://paravindkumarvishwakarma.github.io/ERP-Software/). Choose **Sign in as guest** to view sample figures. The GitHub Pages site does not accept credentials or connect to your local database.
+
 ## Run locally
 
 Use Node.js 24. No package installation is needed. On Windows double-click **Start ERP.cmd** or run `node server.mjs` and visit http://127.0.0.1:4180/.
