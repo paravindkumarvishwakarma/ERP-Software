@@ -99,6 +99,7 @@ form.onsubmit=async e=>{
           if(current===generation&&fresh.admin){
             if(!$('#overview').hidden)recentHistory(current)
             else if(!$('#logPage').hidden)refreshHistory()
+            else if(!$('#loginPage').hidden)refreshLogins()
           }
         }
         catch(err){if(current===generation) endSession(err.message)}
@@ -153,7 +154,9 @@ async function endSession(message=''){
   $('#auth').hidden=false
   if(cloud&&!demo){
     $('#submit').disabled=true
-    try{await cloud.logout()}
+    try{
+      if(await cloud.logout()===false&&!message)$('#error').textContent='Signed out. The logout time could not be confirmed.'
+    }
     catch{$('#error').textContent='Signed out on this page. Remote sign-out could not be confirmed.'}
     finally{$('#submit').disabled=false}
   }

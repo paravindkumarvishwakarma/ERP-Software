@@ -24,6 +24,14 @@ Administrators can open **Admin panel → Activity Log** or use Recent activity 
 
 Logging starts when the migration is applied. A database trigger captures committed inserts, changed updates and deletes in erp_records. Changes without a signed-in user are labeled System. The log preserves record snapshots and the employee name, email and ID even if the source is later deleted. There is no automatic expiry. ERP clients have no permission to change history. This log does not track sign-ins or changes to employee accounts and roles.
 
+## Login History
+
+Administrators can open **Admin panel → Login History** to review successful website sign-ins, search by employee or login IP, filter by status and login date, and inspect the browser-reported user agent. Timestamps use India time. Each sign-in is paired separately, even on multiple devices. No IP lookup or fingerprinting service is used.
+
+The login IP is the network address observed by Supabase. Devices may share an address or use a VPN. Device type, operating system and browser are estimates based on the user agent. Missing fields display as unavailable.
+
+The website records a logout time only when Auth has removed the session and the database confirms it. Browser closes, reloads, network failures and automatic expiry can leave no logout time. Expired refers to the ERP access token. An unconfirmed session is not proof that the user is online. Tracking starts with this release. History has no automatic expiry. Review access and retention before rolling out to staff.
+
 ## Hosted employee access
 
 1. Use a dedicated Supabase project. Enable email and password sign-in, disable public signups, and set a minimum password length of 12. Keep the Data API enabled for the public schema.
@@ -34,6 +42,7 @@ Logging starts when the migration is applied. A database trigger captures commit
 6. Apply [the permissions migration](supabase/migrations/202612190003_permissions.sql) before publishing the roles interface.
 7. Apply [the action policies and records migration](supabase/migrations/202612190004_actions.sql).
 8. Apply [the activity log migration](supabase/migrations/202612190005_activity.sql).
+9. Apply [the login history migration](supabase/migrations/202612190006_login_history.sql) before deploying the matching website assets.
 
 The access token stays in memory until logout, page reload or expiry. Staff must sign in again after refreshing. Password resets are handled by the administrator. Future business tables must enforce the corresponding public.erp_can permissions.
 

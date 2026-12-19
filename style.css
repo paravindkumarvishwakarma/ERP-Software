@@ -163,15 +163,35 @@ button:disabled{opacity:.6;cursor:wait}
 .recordRow span{margin-right:auto}
 }
 .staffTabs{flex-wrap:wrap;row-gap:0}
-#logPage h1+p{font-size:14px;margin-top:5px}
-#logFilters{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:0;padding:20px}
-#logFilters label{flex:1;margin:0;font-size:13px}
-#logFilters label:first-child{flex:2;min-width:205px}
-#logFilters input,#logFilters select{display:block;width:100%;margin-top:6px;padding:0 9px;height:40px;background:white;border:1px solid var(--border);border-radius:8px;font:400 14px "Segoe UI",sans-serif;color:inherit}
-#logFilters select{min-width:115px}
-#logFilters input[type=date]{min-width:138px}
-#logFilters button{height:40px}
-#logStatus:not(:empty){text-align:center;border-top:1px solid #edeef4;padding:40px 18px;font-size:15px}
+.sessionNote{font-size:13px;margin-top:14px}
+.sessionRow{display:grid;grid-template-columns:minmax(0,1.55fr) 116px 120px minmax(0,1fr) minmax(0,1.1fr) 64px;align-items:center;width:100%;gap:16px;padding:18px 20px;border-top:1px solid #e7e9f1;text-align:left;color:inherit;font-weight:400}
+.sessionRow b,.sessionRow small{display:block;overflow-wrap:anywhere}
+.sessionRow small{font-size:13px;margin-top:4px;color:#636c81}
+.sessionRow .sessionLabel{display:none}
+.sessionRow .more{color:var(--accent);font-weight:600}
+.sessionHead{background:#f7f8fc;color:#545c78;font-weight:600;font-size:13px;padding-block:12px}
+button.sessionRow:hover{background:#f7f6ff}
+#loginDetail{width:min(530px,94vw);max-width:94vw}
+#loginValues{display:grid;grid-template-columns:100px minmax(0,1fr);gap:14px 10px;font-size:14px;margin:24px 0 0}
+#loginValues dt{font-weight:600}
+#loginValues dd{margin:0;color:#535971;overflow-wrap:anywhere}
+#loginValues dd:last-child{font-size:12px;line-height:1.5}
+@media(max-width:950px){
+.sessionHead{display:none}
+button.sessionRow{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sessionRow>span:first-child{grid-column:1/-1}
+.sessionRow .sessionLabel{display:block;margin:0 0 4px;font-size:12px}
+.sessionRow .more{grid-column:1/-1}
+}
+:is(#logPage,#loginPage) h1+p{font-size:14px;margin-top:5px}
+:is(#logFilters,#loginFilters){display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:0;padding:20px}
+:is(#logFilters,#loginFilters) label{flex:1;margin:0;font-size:13px}
+:is(#logFilters,#loginFilters) label:first-child{flex:2;min-width:205px}
+:is(#logFilters,#loginFilters) input,:is(#logFilters,#loginFilters) select{display:block;width:100%;margin-top:6px;padding:0 9px;height:40px;background:white;border:1px solid var(--border);border-radius:8px;font:400 14px "Segoe UI",sans-serif;color:inherit}
+:is(#logFilters,#loginFilters) select{min-width:115px}
+:is(#logFilters,#loginFilters) input[type=date]{min-width:138px}
+:is(#logFilters,#loginFilters) button{height:40px}
+:is(#logStatus,#sessionNotice):not(:empty){text-align:center;border-top:1px solid #edeef4;padding:40px 18px;font-size:15px}
 .logRow{display:grid;width:100%;grid-template-columns:132px minmax(0,1fr) 84px minmax(0,1.1fr) auto;gap:16px;align-items:center;text-align:left;border-top:1px solid #edeef4;color:inherit;padding:17px 20px;font-weight:400}
 .logRow:hover{background:#f8f8ff}
 .logRow b,.logRow small{display:block;overflow-wrap:anywhere}
@@ -185,7 +205,7 @@ button:disabled{opacity:.6;cursor:wait}
 #activity .logRow{padding-inline:0}
 #activity .logRow:first-child{border:0;padding-top:0}
 .allEvents{margin-top:12px}
-#logPager{padding:16px 20px;border-top:1px solid #edeef4;font-size:14px}
+:is(#logPager,#sessionPager){padding:16px 20px;border-top:1px solid #edeef4;font-size:14px}
 #logDetail{width:min(560px,94vw);max-width:94vw}
 #logDetail p{font-size:14px;overflow-wrap:anywhere}
 #logValues table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-size:14px;margin:20px 0}
@@ -197,8 +217,8 @@ button:disabled{opacity:.6;cursor:wait}
 .logRow>span:first-child{grid-row:2;grid-column:2;text-align:right}
 .logRow .tag{justify-self:end}
 .logRow .more{display:none}
-#logFilters{padding:14px}
-#logFilters label:first-child{flex-basis:100%}
+:is(#logFilters,#loginFilters){padding:14px}
+:is(#logFilters,#loginFilters) label:first-child{flex-basis:100%}
 #logDetail{padding:18px}
 .staffTabs{column-gap:14px}
 }

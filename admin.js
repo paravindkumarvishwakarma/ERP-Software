@@ -3,6 +3,7 @@ const fields=staffForm.elements, saveStaff=$('#staffSave'), notice=$('#staffNoti
 let directory=[], revision=0, pending=null
 function resetStaff(){
   resetHistory()
+  resetLogins()
   clearPermissions()
   revision++
   directory=[]
@@ -23,6 +24,7 @@ $('#manage').onclick=()=>{
   if(!panel.hidden){
     loadStaff()
     if(!$('#logPage').hidden)loadHistory()
+    if(!$('#loginPage').hidden)loadLogins()
   }else recentHistory(generation)
 }
 

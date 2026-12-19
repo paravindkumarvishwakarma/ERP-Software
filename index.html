@@ -3,14 +3,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Padam ERP</title>
-<link rel="stylesheet" href="style.css?v=history1">
+<link rel="stylesheet" href="style.css?v=loginhistory1">
 <script defer src="scene.js"></script>
-<script defer src="employee-auth.js?v=history1"></script>
-<script defer src="app.js?v=history1"></script>
-<script defer src="admin.js?v=history1"></script>
-<script defer src="permissions.js?v=history1"></script>
+<script defer src="employee-auth.js?v=loginhistory1"></script>
+<script defer src="app.js?v=loginhistory1"></script>
+<script defer src="admin.js?v=loginhistory1"></script>
+<script defer src="permissions.js?v=loginhistory1"></script>
 <script defer src="records.js?v=actions1"></script>
 <script defer src="activity.js?v=history1"></script>
+<script defer src="logins.js?v=loginhistory1"></script>
 <body>
 <template id="logo"><div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path fill="#5746de" d="M3 11Q3 3 11 3H24A13 13 0 0 1 24 29H18L23 20H24A4 4 0 0 0 24 12H12V32L3 38Z"/><path fill="#9186ff" d="M15 15H24Q26 15 25 17L15 35Z"/></svg>Padam <span>ERP</span></div></template>
 <main id="auth">
@@ -48,7 +49,7 @@
 <h2>Recent activity</h2><div id="activity"></div>
 </div>
 <section id="staff" hidden>
-  <div class="staffTabs"><button id="peopleTab" aria-pressed="true">Employees</button><button id="rolesTab" aria-pressed="false">Roles &amp; permissions</button><button id="logTab" aria-pressed="false">Activity Log</button></div>
+  <div class="staffTabs"><button id="peopleTab" aria-pressed="true">Employees</button><button id="rolesTab" aria-pressed="false">Roles &amp; permissions</button><button id="logTab" aria-pressed="false">Activity Log</button><button id="loginTab" aria-pressed="false">Login History</button></div>
   <div id="peoplePage">
   <div class="line"><div><h1>Employees</h1><p id="totals"></p></div>
     <button id="addStaff" class="primary">+ Add employee</button></div>
@@ -67,6 +68,23 @@
     <p>Set View, Add, Edit and Delete for each module. Use Access on an employee’s row to make exceptions.</p>
     <p role="status" id="roleNotice"></p>
     <div id="roleCards"></div>
+  </div>
+  <div id="loginPage" hidden>
+    <div class="line"><div><h1>Login History</h1><p>Successful sign-ins · Indian Standard Time (IST)</p></div>
+      <button id="loginRefresh">Refresh</button></div>
+    <div class="directory">
+      <form id="loginFilters">
+        <label>Employee or IP address<input type="search" name="term" placeholder="Name, email or IP" maxlength="160"></label>
+        <label>Session status<select name="state"><option value="">All sessions</option><option value="out">Signed out</option><option value="unconfirmed">No logout recorded</option><option value="expired">Expired</option></select></label>
+        <label>Login from<input type="date" name="start" min="1900-01-01" max="9999-12-31"></label>
+        <label>Login to<input type="date" name="end" min="1900-01-01" max="9999-12-31"></label>
+        <button type="reset">Clear</button><button class="primary">Apply</button>
+      </form>
+      <p role="status" id="sessionNotice"></p>
+      <div id="loginRows"></div>
+      <div class="line" id="sessionPager" hidden><button id="loginPrev">Newer</button><span id="loginNumber"></span><button id="loginNext">Older</button></div>
+    </div>
+    <p class="sessionNote">Closing or reloading a browser can leave no confirmed logout time. An unconfirmed session does not mean the employee is online.</p>
   </div>
   <div id="logPage" hidden>
     <div class="line"><div><h1>Activity Log</h1><p>Record changes across all modules · Indian Standard Time (IST)</p></div>
@@ -147,6 +165,11 @@
 <dialog id="logDetail" aria-labelledby="logTitle">
   <h2 id="logTitle"></h2><p id="logBy"></p>
   <div id="logValues"></div><p id="logId"></p>
+  <button class="primary">Close</button>
+</dialog>
+<dialog id="loginDetail" aria-labelledby="loginHeading">
+  <h2 id="loginHeading">Session details</h2>
+  <dl id="loginValues"></dl>
   <button class="primary">Close</button>
 </dialog>
 </body></html>

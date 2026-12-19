@@ -6,6 +6,7 @@ function employeeClient(ref, key, send = fetch) {
   if (!/^[a-z0-9]{20}$/.test(ref) || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) return null
   const base = 'https://' + ref + '.supabase.co'
   let token = null
+  let tracked = false
   async function call(path, method, data, bearer, prefer) {
     const headers = { apikey: key }
     if (prefer) headers.Prefer=prefer
@@ -30,10 +31,21 @@ function employeeClient(ref, key, send = fetch) {
   }
   async function logout() {
     const current = token
+    const logEnd = tracked
+    tracked = false
     token = null
     if (!current) return
     const response = await call('/auth/v1/logout?scope=local', 'POST', undefined, current)
     if (!response.ok && response.status !== 401) throw Error('Could not confirm remote sign-out.')
+    if(response.ok && logEnd){
+      // Auth has removed the session. Its signed, unexpired token still
+      // identifies this exact login for the database confirmation check.
+      try{
+        const logged=await call('/rest/v1/rpc/erp_log_logout','POST',{},current)
+        if(!logged.ok||await logged.json()!==true)return false
+      }catch{return false}
+    }
+    return true
   }
   async function login(email, password) {
     const response = await call('/auth/v1/token?grant_type=password','POST',
@@ -44,6 +56,9 @@ function employeeClient(ref, key, send = fetch) {
     token = session.access_token
     try {
       const account = await profile()
+      const result=await call('/rest/v1/rpc/erp_log_login','POST',{},token)
+      if(!result.ok||await result.json()!==true)throw Error('Could not verify the login session. Please sign in again.')
+      tracked=true
       return { ...account, expires:session.expires_in || 3600 }
     } catch (error) {
       await logout().catch(()=>{})
@@ -68,6 +83,7 @@ function employeeClient(ref, key, send = fetch) {
     if(!response.ok){
       if(path.startsWith('records'))throw Error('Unable to save the record. Check the values and your current permissions.')
       if(response.status===409)throw Error(method==='DELETE'?'Reassign employees before deleting this role.':'That role name is already in use.')
+      if(path.startsWith('logins?'))throw Error('Unable to load login history. Refresh or sign in again.')
       throw Error('Could not '+(method==='GET'?'read':'save')+(path.startsWith('activity?')?' activity history.':' permissions.')+' Check your access and try again.')
     }
     const rows=await response.json()

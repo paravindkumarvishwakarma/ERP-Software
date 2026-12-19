@@ -21,6 +21,7 @@ files['/admin.js']='admin.js'
 files['/permissions.js']='permissions.js'
 files['/records.js']='records.js'
 files['/activity.js']='activity.js'
+files['/logins.js']='logins.js'
 const types = {html:'text/html',css:'text/css',js:'text/javascript'}
 
 http.createServer(async (req,res)=>{
