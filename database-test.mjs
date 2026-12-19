@@ -10,26 +10,36 @@ try {
   await db.exec(`
     create role anon;
     create role authenticated;
+    create role service_role bypassrls;
     create schema auth;
-    create table auth.users(id uuid primary key);
+    create table auth.users(id uuid primary key,email text,last_sign_in_at timestamptz);
+    create function auth.jwt() returns jsonb language sql stable
+      as $$ select '{"iat":100}'::jsonb $$;
     create function auth.uid() returns uuid language sql stable
       as $$ select current_setting('test.uid')::uuid $$;
     grant usage on schema auth to authenticated;
     insert into auth.users values ('${one}');
   `)
   await db.exec(await readFile(new URL('supabase/migrations/202612190001_employees.sql',import.meta.url),'utf8'))
+  await db.exec(await readFile(new URL('supabase/migrations/202612190002_admin.sql',import.meta.url),'utf8'))
   const profiles=async()=> (await db.query('select display_name from public.employees where active')).rows
   await db.exec(`insert into auth.users values ('${two}'); set role anon`)
   await assert.rejects(profiles,/permission denied/)
   await db.exec(`set role authenticated; set test.uid='${one}'`)
   assert.deepEqual(await profiles(),[])
   await assert.rejects(db.exec('update public.employees set active=true'),/permission denied/)
+  await assert.rejects(db.exec('update public.employees set is_admin=true'),/permission denied/)
+  await assert.rejects(db.exec('select * from public.staff_directory'),/permission denied/)
   await db.exec(`reset role;
     update public.employees set display_name=case when user_id='${one}' then 'One' else 'Two' end, active=true;
     set role authenticated`)
   assert.deepEqual(await profiles(),[{display_name:'One'}])
   await db.exec(`set test.uid='${two}'`)
   assert.deepEqual(await profiles(),[{display_name:'Two'}])
+  await db.exec(`reset role; update public.employees set is_admin=true where user_id='${one}'; set role service_role`)
+  assert.deepEqual((await db.query('select display_name from public.staff_directory')).rows,[{display_name:'Two'}])
+  await db.exec(`update public.employees set revoked_through=100 where user_id='${two}'; set role authenticated`)
+  assert.deepEqual(await profiles(),[])
   await db.exec(`reset role; update public.employees set active=false where user_id='${two}'; set role authenticated`)
   assert.deepEqual(await profiles(),[])
   await db.exec('reset role; delete from auth.users')

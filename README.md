@@ -2,15 +2,19 @@
 
 [Open Padam ERP](https://paravindkumarvishwakarma.github.io/ERP-Software/). GitHub Pages uses Supabase for employee login. The local administrator database stays separate.
 
-To onboard employees in the configured project, start at step 4 in [Authentication → Users](https://supabase.com/dashboard/project/yydhkunsabntblfgraqd/auth/users).
+## Manage employees
+
+Sign in as the administrator and open **Admin panel** on the home page. Select **Add employee**, enter a verified work email, name and unique password, and choose whether to activate access immediately. Share credentials privately. Employees can use **Change password** on their home page.
+
+Use **Edit** for names and login emails, **Reset password** to replace a password, and **Deactivate** to block ERP access. The dashboard rechecks access every minute. A deactivated employee stays in the directory and can be reactivated. The panel excludes administrators and displays up to 1,000 employees. No automated invitations are sent.
 
 ## Hosted employee access
 
 1. Use a dedicated Supabase project. Enable email and password sign-in, disable public signups, and set a minimum password length of 12. Keep the Data API enabled for the public schema.
 2. Apply [the employee migration](supabase/migrations/202612190001_employees.sql) once in the SQL editor. It creates inactive profiles for existing and new Auth users. No browser role can edit access.
 3. Set projectRef and publishableKey in employee-auth.js using the project reference and an sb_publishable_ key. Never commit a secret key, database password, employee roster or service role token. Publish the change on main.
-4. In Supabase Authentication → Users, create each employee with their verified work address and a unique temporary password. Confirm the address only after checking ownership. In Table Editor → employees, match the Auth user UUID, set display_name and activate the row. Share temporary credentials privately and have each employee select **Change password** after signing in.
-5. To revoke access set active to false, then ban or remove the Auth user. The profile query checks approval on every read. The dashboard checks again every minute. Deleting a user deletes the linked profile.
+4. Apply [the admin migration](supabase/migrations/202612190002_admin.sql). Deploy [manage-employees](supabase/functions/manage-employees/index.ts) as a Supabase Edge Function. The function verifies the caller with Auth and checks their active administrator profile before making privileged requests. Use the matching site origin for CORS.
+5. Bootstrap the owner once in Supabase Authentication → Users. Match the owner's UUID in employees, set display_name, active and is_admin. Use the ERP admin panel for subsequent employee management.
 
 The access token stays in memory until logout, page reload or expiry. Staff must sign in again after refreshing. Password resets are handled by the administrator. Future business tables need their own row-level policies for active employees. The current dashboard contains no company transaction data.
 

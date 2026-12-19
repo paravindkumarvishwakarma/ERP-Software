@@ -64,6 +64,38 @@ article h1{margin-top:10px}
 #metrics section,#activity{background:white;border:1px solid #e6e7ef;border-radius:14px;padding:24px;color:#676d82;font-size:15px}
 strong{display:block;margin-top:10px;font-size:28px;color:#222440}
 #activity p+p{border-top:1px solid #eee;padding-top:16px;margin-top:16px}
+#manage{margin-bottom:16px;font-size:16px}
+#staff h1{font-size:32px}
+#totals{margin-top:6px}
+#staff .primary,#staffDialog .primary{width:auto;height:44px;padding:0 18px;margin:0}
+.directory{background:white;border:1px solid #e5e6ef;border-radius:18px;margin-top:26px;overflow:hidden}
+.filters,.employee,.staffActions{display:flex;align-items:center;gap:22px}
+.filters,.employee{padding:22px 26px}
+.filters select,.filters input[type=search],#staffDialog input:not([type=checkbox]){border:1px solid var(--border);border-radius:9px;padding:0 12px;height:44px;background:white;color:inherit;font:inherit}
+.filters input[type=search]{flex:1;min-width:0}
+.employee{border-top:1px solid #ececf3}
+.employee>div:first-child{flex:1;overflow-wrap:anywhere}
+.employee p{font-size:14px;margin-top:3px}
+.employee span{padding:4px 12px;font-size:13px;font-weight:600;border-radius:18px}
+.enabled{background:#e2f8f0;color:#12674b}
+.disabled{background:#f2f2f7;color:#555b73}
+.staffActions button:last-child{width:96px;border:1px solid var(--border);padding:9px 0;border-radius:8px}
+.enabled+.staffActions button:last-child,#staffError{color:#ab2f46}
+#staffNotice:not(:empty),.empty{padding:0 26px 22px;font-size:15px}
+#staffDialog{width:min(440px,94vw);max-width:94vw}
+#staffDialog p{font-size:14px;margin-top:8px;overflow-wrap:anywhere}
+#staffDialog input:not([type=checkbox]){margin-top:5px;font-weight:400}
+#staffDialog form{margin-top:20px}
+#staffDialog label{margin-bottom:14px}
+#staffDialog .line{margin-top:18px}
+button:disabled{opacity:.6;cursor:wait}
+@media(max-width:760px){
+.filters,.employee{flex-wrap:wrap;padding:16px;gap:12px}
+.filters input[type=search],.staffActions{flex-basis:100%}
+.staffActions{justify-content:space-between;gap:6px}
+#staff h1{font-size:24px}
+#staff .primary{font-size:14px;padding:0 10px}
+}
 @media(min-width:681px) and (max-height:780px){
 .panel{padding-block:24px 18px}
 .box{padding-block:20px}

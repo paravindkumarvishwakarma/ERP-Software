@@ -82,10 +82,17 @@ form.onsubmit=async e=>{
     if(cloud){
       const user=await cloud.login(form.elements.email.value,password.value)
       home(user.name)
+      if(user.admin){
+        $('#role').textContent='Administrator'
+        $('#manage').hidden=false
+      }
       const current=++generation
       expiry=setTimeout(()=>endSession('Session expired. Please sign in again.'),user.expires*1000)
       refresh=setInterval(async()=>{
-        try{await cloud.profile()}
+        try{
+          const fresh=await cloud.profile()
+          if(current===generation&&fresh.admin!==user.admin) endSession('Access changed. Please sign in again.')
+        }
         catch(err){if(current===generation) endSession(err.message)}
       },60000)
       return
@@ -129,6 +136,7 @@ async function endSession(message=''){
   clearInterval(refresh)
   clearTimeout(expiry)
   generation++
+  resetStaff()
   update.close()
   if(!previewOnly) mode(false)
   $('#greeting').textContent=''

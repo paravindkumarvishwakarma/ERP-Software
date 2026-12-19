@@ -21,11 +21,11 @@ function employeeClient(ref, key, send = fetch) {
   }
   async function profile() {
     if (!token) throw Error('Please sign in again.')
-    const response = await call('/rest/v1/employees?select=display_name&active=eq.true', 'GET', undefined, token)
+    const response = await call('/rest/v1/employees?select=display_name,is_admin&active=eq.true', 'GET', undefined, token)
     if (!response.ok) throw Error('Unable to verify access. Please sign in again.')
     const rows = await response.json()
     if (rows.length !== 1 || !rows[0].display_name) throw Error('Access is inactive. Contact your administrator.')
-    return rows[0].display_name
+    return {name:rows[0].display_name,admin:rows[0].is_admin===true}
   }
   async function logout() {
     const current = token
@@ -42,8 +42,8 @@ function employeeClient(ref, key, send = fetch) {
     const session = await response.json()
     token = session.access_token
     try {
-      const name = await profile()
-      return { name, expires:session.expires_in || 3600 }
+      const account = await profile()
+      return { ...account, expires:session.expires_in || 3600 }
     } catch (error) {
       await logout().catch(()=>{})
       throw error
@@ -54,7 +54,14 @@ function employeeClient(ref, key, send = fetch) {
     const response = await call('/auth/v1/user','PUT',{password},token)
     if (!response.ok) throw Error('Password update failed. Try a different password or sign in again.')
   }
-  return {login, logout, profile, changePassword}
+  async function manage(data){
+    if(!token) throw Error('Please sign in again.')
+    const response=await call('/functions/v1/manage-employees','POST',data,token)
+    const result=await response.json()
+    if(!response.ok) throw Error(result.error||'Could not complete the request. Please sign in again.')
+    return result
+  }
+  return {login, logout, profile, changePassword, manage}
 }
 
 const employees = location.protocol === 'https:' ? employeeClient(projectRef,publishableKey) : null
