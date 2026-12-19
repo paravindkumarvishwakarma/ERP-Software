@@ -5,6 +5,7 @@
 <title>Padam ERP</title>
 <link rel="stylesheet" href="style.css">
 <script defer src="scene.js"></script>
+<script defer src="employee-auth.js"></script>
 <script defer src="app.js"></script>
 <body>
 <template id="logo"><div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path fill="#5746de" d="M3 11Q3 3 11 3H24A13 13 0 0 1 24 29H18L23 20H24A4 4 0 0 0 24 12H12V32L3 38Z"/><path fill="#9186ff" d="M15 15H24Q26 15 25 17L15 35Z"/></svg>Padam <span>ERP</span></div></template>
@@ -35,10 +36,21 @@
 <main id="home" hidden>
 <nav><header></header><div class="line"><span id="role"></span><button id="logout" class="outline"><i data-icon="logout"></i>Sign out</button></div></nav>
 <section class="dashboard">
+<button id="change" hidden>Change password</button>
 <article><canvas></canvas><div><time></time><h1 id="greeting"></h1><p id="caption"></p></div></article>
 <h2>Business overview</h2><div id="metrics"></div>
 <h2>Recent activity</h2><div id="activity"></div>
 </section>
 </main>
 <dialog><h2>Sign-in help</h2><p></p><button class="primary">Close</button></dialog>
+<dialog id="update">
+  <h2>Change password</h2>
+  <form method="dialog">
+    <label>New password<input name="newPassword" type="password" required minlength="12" maxlength="128" autocomplete="new-password" placeholder="At least 12 characters"></label>
+    <label>Confirm password<input name="confirmation" type="password" required minlength="12" maxlength="128" autocomplete="new-password"></label>
+    <p role="alert"></p>
+    <button class="primary">Save password</button>
+    <button type="button" id="cancel">Cancel</button>
+  </form>
+</dialog>
 </body></html>

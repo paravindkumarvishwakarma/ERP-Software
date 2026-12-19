@@ -16,7 +16,7 @@ db.exec('CREATE TABLE IF NOT EXISTS admin(id INTEGER PRIMARY KEY CHECK(id=1), na
 const derive = promisify(scrypt)
 const sessions = new Map()
 let attempts = []
-const files = {'/':'index.html','/app.js':'app.js','/style.css':'style.css','/scene.js':'scene.js'}
+const files = {'/':'index.html','/app.js':'app.js','/style.css':'style.css','/scene.js':'scene.js','/employee-auth.js':'employee-auth.js'}
 const types = {html:'text/html',css:'text/css',js:'text/javascript'}
 
 http.createServer(async (req,res)=>{

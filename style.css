@@ -47,6 +47,9 @@ canvas{position:absolute;width:100%;height:100%;inset:0}
 dialog{max-width:min(400px,92vw);padding:30px;border:none;border-radius:18px;color:inherit}
 dialog::backdrop{background:#1d19445e}
 dialog p{margin-top:14px}
+#change,#cancel{display:block;margin:0 0 16px auto}
+#cancel{margin:16px auto 0}
+#update input{padding:0 12px;margin-top:6px}
 #home{background:#f7f8fc;min-height:100dvh;padding-bottom:40px}
 nav{background:white;padding:20px 6%;border-bottom:1px solid #eee}
 nav button.outline{width:auto;padding:0 16px;height:40px}

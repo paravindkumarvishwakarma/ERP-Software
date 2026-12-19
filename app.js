@@ -9,7 +9,9 @@ const icons={
 for(const header of document.querySelectorAll('header')) header.append($('#logo').content.cloneNode(true))
 for(const i of document.querySelectorAll('i')) i.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[i.dataset.icon]+'"/></svg>'
 const form=$('form'), password=form.elements.password
-const previewOnly=location.hostname!=='127.0.0.1'
+const cloud=typeof employees==='undefined'?null:employees
+const previewOnly=!cloud && location.hostname!=='127.0.0.1'
+let expiry, refresh, generation=0
 let setup=false, available=false, demo=false
 function togglePassword(show){
   password.type=show?'text':'password'
@@ -36,7 +38,7 @@ function mode(create){
 }
 $('#toggle').onclick=()=>mode(!setup)
 $('#help').onclick=()=>{
-  $('dialog p').textContent=available?'No account has been created yet. Choose Create admin account to set up this PC.':'This local version has no email recovery. Check your password manager for the saved password.'
+  $('dialog p').textContent=cloud?'Contact your company administrator to reset your employee password.':available?'No account has been created yet. Choose Create admin account to set up this PC.':'This local version has no email recovery. Check your password manager for the saved password.'
   $('dialog').showModal()
 }
 $('dialog button').onclick=()=>$('dialog').close()
@@ -52,7 +54,8 @@ function home(name,preview=false){
   form.reset()
   $('#auth').hidden=true
   $('#home').hidden=false
-  $('#role').textContent=demo?'Demo workspace':'Administrator'
+  $('#role').textContent=demo?'Demo workspace':cloud?'Employee':'Administrator'
+  $('#change').hidden=!cloud||demo
   $('time').textContent=new Date().toLocaleDateString('en-IN',{dateStyle:'full'})
   $('#greeting').textContent='Welcome, '+name
   $('#caption').textContent=demo?'Here’s how your business overview could look with sample data.':'Your Padam ERP workspace is ready.'
@@ -76,23 +79,78 @@ form.onsubmit=async e=>{
   if(previewOnly) return home('Guest',true)
   $('#submit').disabled=true
   try{
+    if(cloud){
+      const user=await cloud.login(form.elements.email.value,password.value)
+      home(user.name)
+      const current=++generation
+      expiry=setTimeout(()=>endSession('Session expired. Please sign in again.'),user.expires*1000)
+      refresh=setInterval(async()=>{
+        try{await cloud.profile()}
+        catch(err){if(current===generation) endSession(err.message)}
+      },60000)
+      return
+    }
     const result=await request(setup?'/setup':'/login',Object.fromEntries(new FormData(form)))
     available=false
     $('.setup').hidden=true
     home(result.name)
   } catch(err){$('#error').textContent=err.message}
-  finally{$('#submit').disabled=false}
+  finally{$('#submit').disabled=false; if(cloud)password.value=''}
 }
-$('#logout').onclick=async()=>{
-  if(!demo){
+const update=$('#update')
+const changeForm=$('#update form')
+$('#change').onclick=()=>{
+  $('#update p').textContent=''
+  update.showModal()
+}
+$('#cancel').onclick=()=>update.close()
+update.onclose=()=>changeForm.reset()
+changeForm.onsubmit=async e=>{
+  e.preventDefault()
+  const next=changeForm.elements.newPassword.value
+  if(next!==changeForm.elements.confirmation.value){
+    $('#update p').textContent='Passwords do not match.'
+    return
+  }
+  $('#update .primary').disabled=true
+  const current=generation
+  try{
+    await cloud.changePassword(next)
+    if(current===generation) endSession('Password updated. Sign in with your new password.')
+  }catch(err){$('#update p').textContent=err.message}
+  finally{$('#update .primary').disabled=false}
+}
+$('#logout').onclick=()=>endSession()
+async function endSession(message=''){
+  if(!demo&&!cloud){
     try{await request('/logout',{})}
     catch{alert('Sign out failed. Check the local server and try again.');return}
   }
+  clearInterval(refresh)
+  clearTimeout(expiry)
+  generation++
+  update.close()
   if(!previewOnly) mode(false)
+  $('#greeting').textContent=''
+  $('#error').textContent=message
   $('#home').hidden=true
   $('#auth').hidden=false
+  if(cloud&&!demo){
+    $('#submit').disabled=true
+    try{await cloud.logout()}
+    catch{$('#error').textContent='Signed out on this page. Remote sign-out could not be confirmed.'}
+    finally{$('#submit').disabled=false}
+  }
 }
 async function init(){
+  if(cloud){
+    $('fieldset').disabled=false
+    $('.check').hidden=true
+    $('.divider').hidden=true
+    $('#demo').hidden=true
+    $('#subtitle').textContent='Sign in with your employee email and password.'
+    return
+  }
   if(previewOnly){
     $('#subtitle').textContent='Public demo with sample data. Administrator sign-in is available only in the local app.'
     form.elements.email.placeholder='guest@example.com'

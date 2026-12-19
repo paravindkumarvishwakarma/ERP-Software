@@ -1,0 +1,38 @@
+// Run only in a disposable PostgreSQL instance with simulated Supabase roles.
+import {readFile} from 'node:fs/promises'
+import assert from 'node:assert/strict'
+import {randomUUID} from 'node:crypto'
+import {pathToFileURL} from 'node:url'
+const {PGlite}=await import(process.env.PGLITE_PATH?pathToFileURL(process.env.PGLITE_PATH).href:'@electric-sql/pglite')
+const db=new PGlite()
+const one=randomUUID(), two=randomUUID()
+try {
+  await db.exec(`
+    create role anon;
+    create role authenticated;
+    create schema auth;
+    create table auth.users(id uuid primary key);
+    create function auth.uid() returns uuid language sql stable
+      as $$ select current_setting('test.uid')::uuid $$;
+    grant usage on schema auth to authenticated;
+    insert into auth.users values ('${one}');
+  `)
+  await db.exec(await readFile(new URL('supabase/migrations/202612190001_employees.sql',import.meta.url),'utf8'))
+  const profiles=async()=> (await db.query('select display_name from public.employees where active')).rows
+  await db.exec(`insert into auth.users values ('${two}'); set role anon`)
+  await assert.rejects(profiles,/permission denied/)
+  await db.exec(`set role authenticated; set test.uid='${one}'`)
+  assert.deepEqual(await profiles(),[])
+  await assert.rejects(db.exec('update public.employees set active=true'),/permission denied/)
+  await db.exec(`reset role;
+    update public.employees set display_name=case when user_id='${one}' then 'One' else 'Two' end, active=true;
+    set role authenticated`)
+  assert.deepEqual(await profiles(),[{display_name:'One'}])
+  await db.exec(`set test.uid='${two}'`)
+  assert.deepEqual(await profiles(),[{display_name:'Two'}])
+  await db.exec(`reset role; update public.employees set active=false where user_id='${two}'; set role authenticated`)
+  assert.deepEqual(await profiles(),[])
+  await db.exec('reset role; delete from auth.users')
+  assert.equal((await db.query('select * from public.employees')).rows.length,0)
+  console.log('PostgreSQL approval, isolation, deactivation and deletion checks passed')
+} finally { await db.close() }

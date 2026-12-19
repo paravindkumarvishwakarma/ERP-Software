@@ -1,8 +1,16 @@
 # Padam ERP
 
-First release with a single local administrator, login, a home dashboard and a separate demo with sample data.
+[Open Padam ERP](https://paravindkumarvishwakarma.github.io/ERP-Software/). GitHub Pages runs in guest mode until the Supabase project is configured. The local administrator database stays separate.
 
-[Open the public demo](https://paravindkumarvishwakarma.github.io/ERP-Software/). Choose **Sign in as guest** to view sample figures. The GitHub Pages site does not accept credentials or connect to your local database.
+## Hosted employee access
+
+1. Use a dedicated Supabase project. Enable email and password sign-in, disable public signups, and set a minimum password length of 12. Keep the Data API enabled for the public schema.
+2. Apply [the employee migration](supabase/migrations/202612190001_employees.sql) once in the SQL editor. It creates inactive profiles for existing and new Auth users. No browser role can edit access.
+3. Set projectRef and publishableKey in employee-auth.js using the project reference and an sb_publishable_ key. Never commit a secret key, database password, employee roster or service role token. Publish the change on main.
+4. In Supabase Authentication → Users, create each employee with their verified work address and a unique temporary password. Confirm the address only after checking ownership. In Table Editor → employees, match the Auth user UUID, set display_name and activate the row. Share temporary credentials privately and have each employee select **Change password** after signing in.
+5. To revoke access set active to false, then ban or remove the Auth user. The profile query checks approval on every read. The dashboard checks again every minute. Deleting a user deletes the linked profile.
+
+The access token stays in memory until logout, page reload or expiry. Staff must sign in again after refreshing. Password resets are handled by the administrator. Future business tables need their own row-level policies for active employees. The current dashboard contains no company transaction data.
 
 ## Run locally
 
@@ -17,3 +25,5 @@ This version runs on one PC. Do not expose it to the network. The overview is a 
 ## Test
 
 Run `node test.mjs` to check authentication using an isolated in-memory database on port 4181.
+
+Run `node employee-test.mjs` for simulated Auth and profile responses. To check the SQL migration locally, install the test dependency with `npm install --no-save --package-lock=false @electric-sql/pglite@0.6.3` and run `node database-test.mjs`. This uses disposable PostgreSQL with simulated Auth roles.
