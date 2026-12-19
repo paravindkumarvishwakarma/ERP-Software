@@ -1,6 +1,6 @@
 // Only public project identifiers belong here. Blank values keep Pages in demo mode.
-const projectRef = ''
-const publishableKey = ''
+const projectRef = 'yydhkunsabntblfgraqd'
+const publishableKey = 'sb_publishable_N89bOvziI-sEx7L71DrupQ_HEOyGBvo'
 
 function employeeClient(ref, key, send = fetch) {
   if (!/^[a-z0-9]{20}$/.test(ref) || !/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) return null

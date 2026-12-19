@@ -1,6 +1,8 @@
 # Padam ERP
 
-[Open Padam ERP](https://paravindkumarvishwakarma.github.io/ERP-Software/). GitHub Pages runs in guest mode until the Supabase project is configured. The local administrator database stays separate.
+[Open Padam ERP](https://paravindkumarvishwakarma.github.io/ERP-Software/). GitHub Pages uses Supabase for employee login. The local administrator database stays separate.
+
+To onboard employees in the configured project, start at step 4 in [Authentication → Users](https://supabase.com/dashboard/project/yydhkunsabntblfgraqd/auth/users).
 
 ## Hosted employee access
 
