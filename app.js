@@ -87,6 +87,8 @@ form.onsubmit=async e=>{
         $('#manage').hidden=false
       }
       const current=++generation
+      if(user.admin)recentHistory(current)
+      else $('#activity').hidden=$('#activity').previousElementSibling.hidden=true
       loadModules(current)
       expiry=setTimeout(()=>endSession('Session expired. Please sign in again.'),user.expires*1000)
       refresh=setInterval(async()=>{
@@ -94,6 +96,10 @@ form.onsubmit=async e=>{
           const fresh=await cloud.profile()
           if(current===generation&&fresh.admin!==user.admin) endSession('Access changed. Please sign in again.')
           else if(current===generation)loadModules(current)
+          if(current===generation&&fresh.admin){
+            if(!$('#overview').hidden)recentHistory(current)
+            else if(!$('#logPage').hidden)refreshHistory()
+          }
         }
         catch(err){if(current===generation) endSession(err.message)}
       },60000)

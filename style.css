@@ -162,6 +162,46 @@ button:disabled{opacity:.6;cursor:wait}
 .recordRow>div{flex-basis:100%}
 .recordRow span{margin-right:auto}
 }
+.staffTabs{flex-wrap:wrap;row-gap:0}
+#logPage h1+p{font-size:14px;margin-top:5px}
+#logFilters{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:0;padding:20px}
+#logFilters label{flex:1;margin:0;font-size:13px}
+#logFilters label:first-child{flex:2;min-width:205px}
+#logFilters input,#logFilters select{display:block;width:100%;margin-top:6px;padding:0 9px;height:40px;background:white;border:1px solid var(--border);border-radius:8px;font:400 14px "Segoe UI",sans-serif;color:inherit}
+#logFilters select{min-width:115px}
+#logFilters input[type=date]{min-width:138px}
+#logFilters button{height:40px}
+#logStatus:not(:empty){text-align:center;border-top:1px solid #edeef4;padding:40px 18px;font-size:15px}
+.logRow{display:grid;width:100%;grid-template-columns:132px minmax(0,1fr) 84px minmax(0,1.1fr) auto;gap:16px;align-items:center;text-align:left;border-top:1px solid #edeef4;color:inherit;padding:17px 20px;font-weight:400}
+.logRow:hover{background:#f8f8ff}
+.logRow b,.logRow small{display:block;overflow-wrap:anywhere}
+.logRow b{font-weight:600}
+.logRow small{color:#686e82;margin-top:4px;font-size:13px}
+.logRow .more,.allEvents{color:var(--accent);font-weight:600}
+.logRow .tag{justify-self:start;padding:4px 10px;border-radius:14px;font-weight:600;font-size:13px}
+.added{background:#e2f8f0;color:#12674b}
+.edited{background:#f0eeff;color:#503dc0}
+.deleted{background:#fff0f3;color:#942746}
+#activity .logRow{padding-inline:0}
+#activity .logRow:first-child{border:0;padding-top:0}
+.allEvents{margin-top:12px}
+#logPager{padding:16px 20px;border-top:1px solid #edeef4;font-size:14px}
+#logDetail{width:min(560px,94vw);max-width:94vw}
+#logDetail p{font-size:14px;overflow-wrap:anywhere}
+#logValues table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:left;font-size:14px;margin:20px 0}
+#logValues td,#logValues th{padding:11px 8px;border-bottom:1px solid #edeef4;overflow-wrap:anywhere}
+#logValues tr:first-child{color:#62677a;background:#f6f7fa}
+#logValues .changed{color:#4835ab;background:#f2efff}
+@media(max-width:760px){
+.logRow{grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.logRow>span:first-child{grid-row:2;grid-column:2;text-align:right}
+.logRow .tag{justify-self:end}
+.logRow .more{display:none}
+#logFilters{padding:14px}
+#logFilters label:first-child{flex-basis:100%}
+#logDetail{padding:18px}
+.staffTabs{column-gap:14px}
+}
 @media(min-width:681px) and (max-height:780px){
 .panel{padding-block:24px 18px}
 .box{padding-block:20px}

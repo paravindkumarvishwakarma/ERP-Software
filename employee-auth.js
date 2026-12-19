@@ -68,7 +68,7 @@ function employeeClient(ref, key, send = fetch) {
     if(!response.ok){
       if(path.startsWith('records'))throw Error('Unable to save the record. Check the values and your current permissions.')
       if(response.status===409)throw Error(method==='DELETE'?'Reassign employees before deleting this role.':'That role name is already in use.')
-      throw Error('Could not '+(method==='GET'?'read':'save')+' permissions. Check your access and try again.')
+      throw Error('Could not '+(method==='GET'?'read':'save')+(path.startsWith('activity?')?' activity history.':' permissions.')+' Check your access and try again.')
     }
     const rows=await response.json()
     if(method!=='GET'&&rows.length!==1)throw Error('Nothing changed. Check your access and refresh the list.')

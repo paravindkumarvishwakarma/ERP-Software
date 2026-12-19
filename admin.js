@@ -2,6 +2,7 @@ const panel=$('#staff'), modal=$('#staffDialog'), staffForm=$('#staffDialog form
 const fields=staffForm.elements, saveStaff=$('#staffSave'), notice=$('#staffNotice')
 let directory=[], revision=0, pending=null
 function resetStaff(){
+  resetHistory()
   clearPermissions()
   revision++
   directory=[]
@@ -19,7 +20,10 @@ $('#manage').onclick=()=>{
   panel.hidden=!panel.hidden
   $('#overview').hidden=!panel.hidden
   $('#manage').textContent=panel.hidden?'Admin panel':'← Home'
-  if(!panel.hidden)loadStaff()
+  if(!panel.hidden){
+    loadStaff()
+    if(!$('#logPage').hidden)loadHistory()
+  }else recentHistory(generation)
 }
 
 async function loadStaff(message=''){

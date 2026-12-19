@@ -15,11 +15,14 @@ function permitted(grant){
   const role=accessRoles.find(r=>r.id===grant?.role_id)
   return keys.filter(key=>effective(role,grant,key,'view'))
 }
-function showRoles(roles){
-  $('#peoplePage').hidden=roles
-  $('#rolesPage').hidden=!roles
-  $('#peopleTab').setAttribute('aria-pressed',String(!roles))
-  $('#rolesTab').setAttribute('aria-pressed',String(roles))
+function showRoles(roles,log=false){
+  $('#peoplePage').hidden=roles||log
+  $('#rolesPage').hidden=!roles||log
+  $('#logPage').hidden=!log
+  $('#peopleTab').setAttribute('aria-pressed',String(!roles&&!log))
+  $('#rolesTab').setAttribute('aria-pressed',String(roles&&!log))
+  $('#logTab').setAttribute('aria-pressed',String(log))
+  if(log)loadHistory()
 }
 $('#peopleTab').onclick=()=>showRoles(false)
 $('#rolesTab').onclick=()=>showRoles(true)

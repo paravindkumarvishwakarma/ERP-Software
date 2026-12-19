@@ -20,6 +20,7 @@ const files = {'/':'index.html','/app.js':'app.js','/style.css':'style.css','/sc
 files['/admin.js']='admin.js'
 files['/permissions.js']='permissions.js'
 files['/records.js']='records.js'
+files['/activity.js']='activity.js'
 const types = {html:'text/html',css:'text/css',js:'text/javascript'}
 
 http.createServer(async (req,res)=>{

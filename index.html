@@ -3,13 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Padam ERP</title>
-<link rel="stylesheet" href="style.css?v=actions1">
+<link rel="stylesheet" href="style.css?v=history1">
 <script defer src="scene.js"></script>
-<script defer src="employee-auth.js?v=actions1"></script>
-<script defer src="app.js?v=roles1"></script>
-<script defer src="admin.js?v=actions1"></script>
-<script defer src="permissions.js?v=actions1"></script>
+<script defer src="employee-auth.js?v=history1"></script>
+<script defer src="app.js?v=history1"></script>
+<script defer src="admin.js?v=history1"></script>
+<script defer src="permissions.js?v=history1"></script>
 <script defer src="records.js?v=actions1"></script>
+<script defer src="activity.js?v=history1"></script>
 <body>
 <template id="logo"><div class="brand"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path fill="#5746de" d="M3 11Q3 3 11 3H24A13 13 0 0 1 24 29H18L23 20H24A4 4 0 0 0 24 12H12V32L3 38Z"/><path fill="#9186ff" d="M15 15H24Q26 15 25 17L15 35Z"/></svg>Padam <span>ERP</span></div></template>
 <main id="auth">
@@ -47,7 +48,7 @@
 <h2>Recent activity</h2><div id="activity"></div>
 </div>
 <section id="staff" hidden>
-  <div class="staffTabs"><button id="peopleTab" aria-pressed="true">Employees</button><button id="rolesTab" aria-pressed="false">Roles &amp; permissions</button></div>
+  <div class="staffTabs"><button id="peopleTab" aria-pressed="true">Employees</button><button id="rolesTab" aria-pressed="false">Roles &amp; permissions</button><button id="logTab" aria-pressed="false">Activity Log</button></div>
   <div id="peoplePage">
   <div class="line"><div><h1>Employees</h1><p id="totals"></p></div>
     <button id="addStaff" class="primary">+ Add employee</button></div>
@@ -66,6 +67,24 @@
     <p>Set View, Add, Edit and Delete for each module. Use Access on an employee’s row to make exceptions.</p>
     <p role="status" id="roleNotice"></p>
     <div id="roleCards"></div>
+  </div>
+  <div id="logPage" hidden>
+    <div class="line"><div><h1>Activity Log</h1><p>Record changes across all modules · Indian Standard Time (IST)</p></div>
+      <button id="logRefresh">Refresh</button></div>
+    <div class="directory">
+      <form id="logFilters">
+        <label>Employee or record<input name="term" type="search" placeholder="Name, email, reference or ID" maxlength="160"></label>
+        <label>Module<select name="module"><option value="">All modules</option></select></label>
+        <label>Action<select name="event"><option value="">All actions</option><option value="added">Added</option><option value="edited">Edited</option><option value="deleted">Deleted</option></select></label>
+        <label>From<input type="date" name="start" min="1900-01-01" max="9999-12-31"></label>
+        <label>To<input type="date" name="end" min="1900-01-01" max="9999-12-31"></label>
+        <button type="reset">Clear</button>
+        <button class="primary">Apply</button>
+      </form>
+      <p role="status" id="logStatus"></p>
+      <div id="logRows"></div>
+      <div class="line" id="logPager" hidden><button id="logPrev">Newer</button><span id="logNumber"></span><button id="logNext">Older</button></div>
+    </div>
   </div>
 </section>
 </section>
@@ -124,5 +143,10 @@
     <p id="recordError" role="alert"></p>
     <div class="line"><button type="button" id="recordCancel">Cancel</button><button class="primary" id="recordSave">Save</button></div>
   </form>
+</dialog>
+<dialog id="logDetail" aria-labelledby="logTitle">
+  <h2 id="logTitle"></h2><p id="logBy"></p>
+  <div id="logValues"></div><p id="logId"></p>
+  <button class="primary">Close</button>
 </dialog>
 </body></html>

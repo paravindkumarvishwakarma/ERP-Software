@@ -18,6 +18,12 @@ Each module has View, Add, Edit and Delete. Existing module permissions give Vie
 
 The four modules support basic dated entries with a description and an amount in rupees or stock quantity. Dashboard cards show this month's sales in India time, open orders, inventory item count and pending invoices. These are independent lists, without accounting postings, stock movements or tax calculations. Deletion requires confirmation and is permanent. The database checks each operation. The interface refreshes within one minute or when a module opens.
 
+## Activity Log
+
+Administrators can open **Admin panel → Activity Log** or use Recent activity on Home. Search by employee name, email, record description or ID. Filter by module, action or inclusive dates in India time. Select a row for the before and after values. The first page refreshes every minute while open.
+
+Logging starts when the migration is applied. A database trigger captures committed inserts, changed updates and deletes in erp_records. Changes without a signed-in user are labeled System. The log preserves record snapshots and the employee name, email and ID even if the source is later deleted. There is no automatic expiry. ERP clients have no permission to change history. This log does not track sign-ins or changes to employee accounts and roles.
+
 ## Hosted employee access
 
 1. Use a dedicated Supabase project. Enable email and password sign-in, disable public signups, and set a minimum password length of 12. Keep the Data API enabled for the public schema.
@@ -27,6 +33,7 @@ The four modules support basic dated entries with a description and an amount in
 5. Bootstrap the owner once in Supabase Authentication → Users. Match the owner's UUID in employees, set display_name, active and is_admin. Use the ERP admin panel for subsequent employee management.
 6. Apply [the permissions migration](supabase/migrations/202612190003_permissions.sql) before publishing the roles interface.
 7. Apply [the action policies and records migration](supabase/migrations/202612190004_actions.sql).
+8. Apply [the activity log migration](supabase/migrations/202612190005_activity.sql).
 
 The access token stays in memory until logout, page reload or expiry. Staff must sign in again after refreshing. Password resets are handled by the administrator. Future business tables must enforce the corresponding public.erp_can permissions.
 
