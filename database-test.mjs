@@ -13,8 +13,10 @@ try {
     create role service_role bypassrls;
     create schema auth;
     create table auth.users(id uuid primary key,email text,last_sign_in_at timestamptz);
+    create table auth.sessions(id uuid primary key,user_id uuid,created_at timestamptz default now(),ip inet,user_agent text);
     create function auth.jwt() returns jsonb language sql stable
-      as $$ select '{"iat":100}'::jsonb $$;
+      as $$ select jsonb_build_object('iat',100,'exp',current_setting('test.exp',true),
+        'session_id',current_setting('test.sid',true)) $$;
     create function auth.uid() returns uuid language sql stable
       as $$ select current_setting('test.uid')::uuid $$;
     grant usage on schema auth to authenticated;
@@ -58,6 +60,7 @@ try {
   await db.exec('reset role')
   await db.exec(await readFile(new URL('supabase/migrations/202612190004_actions.sql',import.meta.url),'utf8'))
   await db.exec(await readFile(new URL('supabase/migrations/202612190005_activity.sql',import.meta.url),'utf8'))
+  await db.exec(await readFile(new URL('supabase/migrations/202612190006_login_history.sql',import.meta.url),'utf8'))
   await db.exec(`update auth.users set email='qa@example.com' where id='${two}'`)
   const history=async()=> (await db.query('select * from erp_activity order by event_id')).rows
   await db.exec('set role authenticated')
@@ -111,8 +114,42 @@ try {
   await db.exec('set role authenticated')
   await db.exec(`set test.uid='${two}'`)
   console.log('View, Add, Edit, Delete and individual overrides passed')
+  const [adminSession,phone,pc]=[randomUUID(),randomUUID(),randomUUID()]
+  const logins=async()=> (await db.query('select * from erp_logins order by login_id')).rows
+  const logAction=async action=>(await db.query('select erp_log_'+action+'() as ok')).rows[0].ok
+  await db.exec(`reset role;insert into auth.sessions(id,user_id,ip,user_agent) values
+    ('${phone}','${two}','192.0.2.12','Android'),('${pc}','${two}','2001:db8::1','Firefox'),
+    ('${adminSession}','${one}',null,null);
+    set role anon`)
+  await assert.rejects(logins,/permission denied/)
+  await assert.rejects(logAction('login'),/permission denied/)
+  await db.exec(`set role authenticated;set test.exp='2100000000';set test.sid='${phone}'`)
+  assert.equal(await logAction('login'),true)
+  assert.equal(await logAction('login'),true)
+  assert.equal(await logAction('logout'),false)
+  assert.deepEqual(await logins(),[])
+  await assert.rejects(db.exec("update erp_login_history set logout_at=now()"),/permission denied/)
+  await db.exec(`set test.sid='${adminSession}'`)
+  assert.equal(await logAction('login'),false)
+  await db.exec(`set test.sid='${pc}';set test.exp='101'`)
+  assert.equal(await logAction('login'),true)
+  await db.exec(`reset role;delete from auth.sessions where id='${phone}';set role authenticated;set test.sid='${phone}'`)
+  assert.equal(await logAction('logout'),true)
+  assert.equal(await logAction('logout'),false)
+  await db.exec(`set test.uid='${one}';set test.sid='${adminSession}';set test.exp='2100000000'`)
+  assert.equal(await logAction('login'),true)
+  const sessionRows=await logins()
+  assert.deepEqual(sessionRows.map(r=>r.state),['out','expired','unconfirmed'])
+  assert.match(sessionRows[0].login_ip,/192\.0\.2\.12/)
+  assert.equal(sessionRows[1].user_agent,'Firefox')
+  assert.equal(sessionRows[2].login_ip,null)
+  await assert.rejects(db.exec('select auth_session from erp_login_history'),/permission denied/)
+  await assert.rejects(db.exec('delete from erp_login_history'),/permission denied/)
+  await db.exec(`set test.uid='${two}';set test.sid='${pc}'`)
+  console.log('Session pairing, duplicate prevention, missing metadata, expiry and privacy checks passed')
   await db.exec('reset role; set role service_role')
   await db.exec(`update public.employees set revoked_through=100 where user_id='${two}'; set role authenticated`)
+  assert.equal(await logAction('login'),false)
   assert.deepEqual(await modules(),[])
   assert.deepEqual(await profiles(),[])
   await db.exec(`reset role; update public.employees set active=false where user_id='${two}'; set role authenticated`)
